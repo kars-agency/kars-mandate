@@ -1,0 +1,42 @@
+{
+  "name": "kars-mandate",
+  "version": "0.1.0",
+  "description": "Permissions, budgets, human approvals and a tamper-evident audit trail for every action an AI agent takes.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "SECURITY.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "examples": "node examples/basic.js && node examples/llm-budget.js && node examples/mcp-tool.js"
+  },
+  "keywords": [
+    "ai-agents",
+    "agent-governance",
+    "guardrails",
+    "audit-log",
+    "budget",
+    "approvals",
+    "mcp",
+    "litellm"
+  ],
+  "license": "Apache-2.0",
+  "author": "KARS Agency",
+  "sideEffects": false
+}
