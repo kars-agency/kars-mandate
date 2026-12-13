@@ -37,11 +37,12 @@ commit, object storage with retention lock) when that matters.
 | Threat | Mitigation | Not covered |
 |---|---|---|
 | Agent calls an action it was not granted | Explicit allow-list per principal, levels, denials logged | Agents running in the same process can bypass the library entirely: enforce at a process or network boundary for untrusted code |
-| Runaway spend, parallel calls racing the budget | Reservation before execution, settlement after, scope budgets | Cost estimates are yours: a too-low estimate allows a single call to overrun (flagged as `overrun` in the ledger) |
-| Approval reused for a different payload | Approval bound to params hash, single use, expiry | Approver judgement; the UI that shows the request |
+| Runaway spend, parallel calls racing the budget | Reservation before execution, settlement after, scope budgets; timeouts and `costUncertain` errors charge the reservation | Cost estimates are yours: a too-low estimate allows a single call to overrun (flagged as `overrun` in the ledger). State is per process: several processes need a shared store (not provided) |
+| Approval reused for a different payload | Approval bound to a strict canonical hash of the validated params (async validators awaited, non-JSON values rejected), single use, expiry; handler receives a frozen snapshot of exactly those params | Approver judgement; the UI that shows the request |
+| Approval flooding | Approval requests count against the rate limit; `maxPendingApprovals` cap; expiry and pruning | A human still has to read the requests |
 | Self-approval, privilege escalation | Only humans approve or administer; requester ≠ approver; nobody changes their own status | Authentication of the human: map your identity provider to principal ids yourself |
 | Secrets in audit logs | Key-name and value-pattern redaction before writing | Unknown secret formats; redact domain-specific secrets in your validator |
-| Audit tampering | Hash chain + `verify()` | Full-chain rewrite by someone with write access (see anchoring above) |
+| Audit tampering | Hash chain + `verify()` detects edits, removals and reordering; `checkpoint()` + `verify({ checkpoints })` also detect truncation and full rewrites up to the checkpoint | Checkpoints only help if stored outside the writer's control; entries after the last checkpoint can still be truncated or rewritten. Entries are not signed |
 | Stuck handlers | Deadline + `AbortSignal` | Handlers that ignore the signal keep running in the background |
 
 ## Design choices
