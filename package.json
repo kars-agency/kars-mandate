@@ -23,7 +23,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test \"test/*.test.js\"",
     "examples": "node examples/basic.js && node examples/llm-budget.js && node examples/mcp-tool.js"
   },
   "keywords": [
