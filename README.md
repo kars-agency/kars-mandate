@@ -87,7 +87,7 @@ Order of checks in `execute()`: kill switch → principal status → permission 
 
 ## Status
 
-`v0.1.0` — first public version. The design comes from the internal governance layer KARS Agency built for its own agents (missions, budgets and approvals in front of an LLM gateway and an MCP knowledge server); this package is a fresh, standalone implementation of that design. The API may still change before `1.0`. Principal, budget and approval **state lives in memory** in this version; only the ledger is persisted. See the [roadmap](ROADMAP.md).
+`v0.1.1` — security fixes over the first public version (see [CHANGELOG](CHANGELOG.md)); reviewed internally, **not independently audited**. The design comes from the internal governance layer KARS Agency built for its own agents (missions, budgets and approvals in front of an LLM gateway and an MCP knowledge server); this package is a fresh, standalone implementation of that design. The API may still change before `1.0`. Principal, budget and approval **state lives in memory** in this version; only the ledger is persisted, and one Mandate instance per process is assumed (no shared state across processes). The library is in-process: it protects tools only if agents cannot reach them without going through it. Ledger tamper detection beyond partial edits needs checkpoints stored outside the ledger. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#threat-model-v01) and the [roadmap](ROADMAP.md).
 
 ## Documentation
 

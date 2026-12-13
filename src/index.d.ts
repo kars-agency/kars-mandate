@@ -46,8 +46,10 @@ export interface ActionDefinition<P = any> {
   level?: number;
   approval?: boolean;
   estimateCents?: number | ((params: P) => number);
-  validate?: ((params: unknown) => P) | { parse(params: unknown): P };
+  validate?: ((params: unknown) => P | Promise<P>) | { parse(params: unknown): P | Promise<P> };
   timeoutMs?: number;
+  /** What to charge when the real cost is unknown (timeout, or an error with costUncertain: true). Default "estimate". */
+  uncertainCost?: "estimate" | "zero";
   description?: string;
 }
 
@@ -60,6 +62,8 @@ export interface PrincipalDefinition {
   rateLimit?: { max: number; perMs: number };
   canApprove?: boolean;
   canAdminister?: boolean;
+  /** Open approval requests allowed at once for this principal. Default 20 (or the Mandate option). */
+  maxPendingApprovals?: number;
 }
 
 export interface Budget { limitCents: number; spentCents: number; reservedCents: number; availableCents: number }
@@ -77,7 +81,7 @@ export type ExecuteResult<R = any> =
   | { status: "pending_approval"; approvalId: string };
 
 export class Mandate {
-  constructor(opts?: { store?: Store; now?: () => Date; idFactory?: () => string; defaultTimeoutMs?: number; approvalTtlMs?: number });
+  constructor(opts?: { store?: Store; now?: () => Date; idFactory?: () => string; defaultTimeoutMs?: number; approvalTtlMs?: number; maxPendingApprovals?: number });
   defineAction<P = any>(name: string, def?: ActionDefinition<P>): this;
   registerPrincipal(def: PrincipalDefinition): this;
   defineScope(id: string, opts: { budgetCents: number }): this;
@@ -96,14 +100,22 @@ export class Mandate {
   principal(id: string): { id: string; kind: string; level: number; actions: string[]; status: "active" | "suspended" };
   killSwitch(): { on: boolean; by: string | null; reason: string | null };
   ledger(): LedgerEntry[];
-  verify(): { ok: true; count: number } | { ok: false; brokenAt: number; reason: string };
+  verify(opts?: { checkpoints?: Checkpoint[] }): VerifyResult;
+  /** Admin only. Store the returned checkpoint outside the ledger writer's reach. */
+  checkpoint(actorId: string, note?: string): Checkpoint;
 }
 
+export interface Checkpoint { seq: number; hash: string; at?: string }
+export type VerifyResult = { ok: true; count: number; checkpoints?: number } | { ok: false; brokenAt: number; reason: string };
+
 export const GENESIS: string;
-export function verifyChain(entries: LedgerEntry[]): { ok: true; count: number } | { ok: false; brokenAt: number; reason: string };
+export function verifyChain(entries: LedgerEntry[], opts?: { checkpoints?: Checkpoint[] }): VerifyResult;
 export function redact<T>(value: T): T;
 export function hashOf(value: unknown): string;
+/** Strict canonical JSON. Throws TypeError on non-JSON values (Date, Map, Set, BigInt, NaN, class instances, cycles). */
 export function canonical(value: unknown): string;
+/** Deep-frozen plain copy of JSON data. */
+export function snapshot<T>(value: T): T;
 export function costCentsFromLiteLLM(headers: Headers | Record<string, string | undefined>): number | undefined;
 export function guardTool(
   mandate: Mandate,

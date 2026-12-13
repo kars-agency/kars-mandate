@@ -1,6 +1,6 @@
 {
   "name": "kars-mandate",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Permissions, budgets, human approvals and a tamper-evident audit trail for every action an AI agent takes.",
   "type": "module",
   "main": "./src/index.js",

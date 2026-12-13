@@ -4,7 +4,8 @@
 
 | Version | Supported |
 |---|---|
-| 0.1.x | Yes |
+| 0.1.1 | Yes |
+| 0.1.0 | No — upgrade to 0.1.1 (approval binding, hashing and cost-accounting fixes) |
 
 ## Reporting a vulnerability
 
