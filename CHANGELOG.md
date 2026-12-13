@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [SemVer](https://semver.org/).
 
-## [0.1.1] — unreleased
+## [0.1.1] — 2026-12-13
 
 Security fixes from an internal code review of 0.1.0 (not an independent audit). Upgrading is recommended for anyone
 using approvals, async validators or timeouts. Some fixes reject inputs that 0.1.0 accepted: see "Changed".
