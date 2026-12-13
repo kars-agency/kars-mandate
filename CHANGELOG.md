@@ -31,7 +31,11 @@ using approvals, async validators or timeouts. Some fixes reject inputs that 0.1
 - `snapshot()` export; `uncertainCost` action option; `maxPendingApprovals` principal and Mandate option.
 
 ### Changed
-- Params must be JSON data (see F2). Handlers can no longer mutate `params` (they are frozen).
+- Params are deep-copied with `structuredClone` before validation, so the caller cannot change them while an async
+  validator runs. Params that cannot be copied (functions, symbols) are denied. Class instances are copied as plain
+  objects with their own data, as `structuredClone` does.
+- After validation, params must be JSON data (see F2): convert Dates, Maps, Sets and BigInts in your validator.
+- Handlers can no longer mutate `params` (they are frozen).
 - Results that are not JSON data still complete; their `resultHash` in the ledger is `null`.
 - Overhead per call measured at about 18 µs instead of 15–16 µs (MemoryStore, Apple M3, Node 26).
 

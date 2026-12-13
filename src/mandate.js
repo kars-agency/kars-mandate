@@ -147,7 +147,9 @@ export class Mandate {
     // copy. The hash, the approval check and the handler all use that same immutable snapshot.
     let clean, paramsHash;
     try {
-      const v = a.validate ? (typeof a.validate === "function" ? a.validate(params) : a.validate.parse(params)) : params;
+      // The validator works on a private deep copy, so the caller cannot change the params while an async validator waits.
+      const input = structuredClone(params);
+      const v = a.validate ? (typeof a.validate === "function" ? a.validate(input) : a.validate.parse(input)) : input;
       clean = snapshot(v && typeof v.then === "function" ? await v : v ?? null);
       paramsHash = hashOf(clean);
     } catch (e) { throw this.#deny(principalId, actionName, scope ?? null, `Invalid params: ${e?.message ?? e}`, "invalid_params"); }

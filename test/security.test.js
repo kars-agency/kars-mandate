@@ -52,7 +52,7 @@ test("F1: the kill switch set while a validator is pending still stops the call"
 test("F2: unsupported types are rejected instead of collapsing to {}", async () => {
   const m = setup();
   m.defineAction("send", { level: 2 });
-  for (const bad of [{ when: new Date() }, { s: new Set([1]) }, { m: new Map() }, { n: 1n }, { f: () => 1 }, { x: NaN }, { x: Infinity }, { x: new (class A {})() }]) {
+  for (const bad of [{ when: new Date() }, { s: new Set([1]) }, { m: new Map() }, { n: 1n }, { f: () => 1 }, { x: NaN }, { x: Infinity }]) {
     await assert.rejects(m.execute("agent", "send", bad, async () => 1), code("invalid_params"));
   }
   const cyclic = {}; cyclic.self = cyclic;
@@ -262,4 +262,31 @@ test("compatibility: results with non-JSON values still complete (result hash is
 test("compatibility: verify() without checkpoints keeps the v0.1.0 shape", async () => {
   const m = setup();
   assert.deepEqual(Object.keys(m.verify()).sort(), ["count", "ok"]);
+});
+
+test("F1/F6: caller mutations during an async validation do not reach the validator, the hash or the handler", async () => {
+  const m = setup();
+  m.defineAction("pay", { level: 2, approval: true, validate: async (p) => {
+    if (!(p.amount > 0 && p.amount <= 100)) throw new Error("amount out of range");
+    await sleep(10); // the caller mutates the object here
+    return p;
+  } });
+  const p = { amount: 50 };
+  const req = m.execute("agent", "pay", p, async () => 0);
+  p.amount = 9999;
+  const r = await req;
+  assert.equal(m.approvals()[0].paramsHash, hashOf({ amount: 50 }));
+  m.approve("human", r.approvalId);
+  const q = { amount: 50 };
+  let seen;
+  const run = m.execute("agent", "pay", q, async ({ params }) => { seen = params.amount; return 0; }, { approvalId: r.approvalId });
+  q.amount = 9999;
+  await run;
+  assert.equal(seen, 50);
+});
+
+test("F1: params that cannot be copied (functions) are denied before validation", async () => {
+  const m = setup();
+  m.defineAction("send", { level: 2, validate: (p) => ({ ok: true }) });
+  await assert.rejects(m.execute("agent", "send", { cb: () => 1 }, async () => 1), code("invalid_params"));
 });
